@@ -38,26 +38,36 @@ const App = () => {
   const [availableItems, setAvailableItems] = useState(initialItems);
   const [availableBalance, setAvailableBalance] = useState(100);
   const [shoppingCart, setShoppingCart] = useState([]) 
-  const [warning, setCheck] = useState()
+  const [warningMsg, setWarningMsg] = useState("")
   
   const handleAddToCart = (clickedItem) => {
-    const remainingItems = availableItems.filter((item) => {
-      return item !== clickedItem;
-    });
-
-    setAvailableBalance(availableBalance - clickedItem.price)
-    setAvailableItems(remainingItems)
-    setShoppingCart([...shoppingCart, clickedItem])
-    console.log(shoppingCart);
-    
+    if (availableBalance > clickedItem.price){
+      const remainingItems = availableItems.filter((item) => {
+        return item !== clickedItem;
+      });
+      setAvailableBalance(availableBalance - clickedItem.price)
+      setAvailableItems(remainingItems)
+      setShoppingCart([...shoppingCart, clickedItem])
+      setWarningMsg('')
+    } else {
+      setWarningMsg(`You don't have enough balance`)
+    } 
   };
 
+  const handleRemoveFromShoppingCart = (clickedItem)=>{
+    const remainingCartItems = shoppingCart.filter((item)=>{
+      return item !== clickedItem
+    })
+    setShoppingCart(remainingCartItems)
+    setAvailableItems([...availableItems, clickedItem])
+    setAvailableBalance(availableBalance + clickedItem.price)
+  }
   return (
     <>
       <h1>Zaids Closet</h1>
 
       <h2>Your Balance: {availableBalance}</h2>
-
+        <p className="warning">{warningMsg}</p>
       <div>
         <h2>Available Items</h2>
         {availableItems.map((item) => (
@@ -71,10 +81,10 @@ const App = () => {
       </div>
 
       <h2>Shopping Cart</h2>
+      {/* loop shopping cart , display all the items */}
       {shoppingCart.map((item) => (
         <p key={item.id}>{item.name} ${item.price}</p>
       ))} 
-      {/* loop shopping cart , display all the items */}
     </>
   );
 };
